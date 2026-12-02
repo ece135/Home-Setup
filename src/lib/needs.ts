@@ -18,6 +18,7 @@ export async function saveNeeds(home: Home, drafts: NeedDraft[]): Promise<Need[]
   const saved: Need[] = [];
   for (const draft of drafts) {
     const ref = doc(collection(db, "needs"));
+    console.log("DRAFT RECEIVED BY SAVE:", draft);
     const data = { ...draft, homeId: home.id, ownerId: home.ownerId };
     batch.set(ref, data);
     saved.push({ id: ref.id, ...data });

@@ -71,7 +71,6 @@ export function generatePlan(home: Home): NeedDraft[] {
       source: "template",
       autoDeferred: false,
       searchTerm: SEARCH_TERMS[item.name] ?? item.name,
-      quantityEditable: item.quantityEditable ?? false,
     };
 
     if (selectedOption) {

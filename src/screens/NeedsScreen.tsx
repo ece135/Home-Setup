@@ -36,7 +36,7 @@ import {
   updateNeedsBatch,
 } from "../lib/needs";
 import { refitStatuses } from "../lib/refit";
-import { STORES, openStore } from "../lib/storeLinks";
+import { storesFor, openStore } from "../lib/storeLinks";
 import { parseAmount, sanitizeAmountInput } from "../lib/validate";
 import AccountScreen from "./AccountScreen";
 import Button from "../components/Button";
@@ -45,6 +45,7 @@ import SmallChip from "../components/Chip";
 import TextField from "../components/TextField";
 import { colors, fontSize, radius, spacing } from "../theme";
 import QuantityStepper from "../components/QuantityStepper";
+import { SEARCH_TERMS } from "../data/searchTerms";
 
 const GROUPS: { priority: 1 | 2 | 3 | 4; title: string }[] = [
   { priority: 1, title: "Essentials" },
@@ -654,14 +655,28 @@ export default function NeedsScreen({
                       {n.status === "planned" || n.status === "deferred" ? (
                         <View style={styles.storeRow}>
                           <Text style={styles.storeLabel}>Find online</Text>
-                          {STORES.map((s) => (
+                          {storesFor(
+                            n.name,
+                            n.searchTerm,
+                            n.source === "ai",
+                          ).map((s) => (
                             <SmallChip
                               key={s.id}
                               label={s.label}
                               selected={false}
-                              onPress={() =>
-                                openStore(s, n.searchTerm?.trim() || n.name)
-                              }
+                              variant="store"
+                              onPress={() => {
+                                console.log("AI ITEM:", n);
+                                console.log("SEARCH TERM:", n.searchTerm);
+                                const baseName = n.name.replace(/\s+x\d+$/, "");
+                                const term =
+                                  n.searchTerm?.trim() ||
+                                  SEARCH_TERMS[baseName] ||
+                                  baseName;
+
+                                console.log("FINAL TERM:", term);
+                                openStore(s, term);
+                              }}
                             />
                           ))}
                         </View>
