@@ -28,8 +28,8 @@ export interface TemplateItem {
 }
 
 export const BASE_TEMPLATE: TemplateItem[] = [
-  { name: "Single bed and mattress", room: "Bedroom", priority: 1, cost: 22000, ownedKey: "mattress", coveredByFurnished: true, scale: "singleBed", quantityEditable: true,},
-  { name: "Double bed and mattress", room: "Bedroom", priority: 1, cost: 40000, ownedKey: "mattress", coveredByFurnished: true, scale: "doubleBed", quantityEditable: true,},
+  { name: "Single bed and mattress", room: "Bedroom", priority: 1, cost: 22000, ownedKey: "singleBed", coveredByFurnished: true, scale: "singleBed", quantityEditable: true,},
+  { name: "Double bed and mattress", room: "Bedroom", priority: 1, cost: 40000, ownedKey: "doubleBed", coveredByFurnished: true, scale: "doubleBed", quantityEditable: true,},
   { name: "Bedding set", room: "Bedroom", priority: 1, cost: 1500, ownedKey: "bedding", scale: "bed", quantityEditable: true, },
   { name: "Wardrobe", room: "Bedroom", priority: 2, cost: 10000, ownedKey: "wardrobe", coveredByFurnished: true, scale: "person", quantityEditable: true,},
   { name: "Curtains", room: "Bedroom", priority: 2, cost: 2000, scale: "room", extraRooms:1, quantityEditable: true, },
@@ -47,12 +47,12 @@ export const BASE_TEMPLATE: TemplateItem[] = [
   { name: "Dishwasher", room: "Kitchen", priority: 2, cost: 25000, ownedKey: "dishwasher", coveredByFurnished: true},
 
   { name: "Sofa", room: "Living room", priority: 2, cost: 15000, ownedKey: "sofa", coveredByFurnished: true, options: [{ label: "single", cost: 12000 }, { label: "set", cost: 55000 }] },
-  { name: "Television", room: "Living room", priority: 3, cost: 12000, ownedKey: "Television" },
+  { name: "TV", room: "Living room", priority: 3, cost: 12000, ownedKey: "tv" },
   { name: "TV unit", room: "Living room", priority: 3, cost: 8000 },
   { name: "Coffee table", room: "Living room", priority: 4, cost: 3000, skipForTypes: ["studio"] },
   { name: "Storage shelves", room: "Living room", priority: 3, cost: 1500, onlyForTypes: ["studio"] },
 
-  { name: "Washing machine", room: "Bathroom", priority: 1, cost: 28000, ownedKey: "washing machine", coveredByFurnished: true },
+  { name: "Washing machine", room: "Bathroom", priority: 1, cost: 28000, ownedKey: "washingMachine", coveredByFurnished: true },
   { name: "Towels", room: "Bathroom", priority: 1, cost: 300, scale: "person", quantityEditable: true, },
   { name: "Bath mat", room: "Bathroom", priority: 2, cost: 700 },
   { name: "Laundry basket", room: "Bathroom", priority: 3, cost: 500 },

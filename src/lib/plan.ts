@@ -20,6 +20,7 @@ function getQuantity(item: TemplateItem, home: Home): number {
       return 1;
     case "room":
       return Math.max(1, home.bedrooms + home.livingRooms + (item.extraRooms ?? 0));
+   
   }
 }
 
@@ -30,7 +31,6 @@ export function generatePlan(home: Home): NeedDraft[] {
   for (const item of BASE_TEMPLATE) {
     if (item.onlyForTypes && !item.onlyForTypes.includes(home.type)) continue;
     if (item.skipForTypes?.includes(home.type)) continue;
-    if (home.furnishing === "furnished" && item.coveredByFurnished) continue;
     if (item.ownedKey && owned.has(item.ownedKey)) continue;
     if (item.onlyIf?.worksFromHome && !home.worksFromHome) continue;
     if (item.onlyIf?.hasPet && !home.hasPet) continue;

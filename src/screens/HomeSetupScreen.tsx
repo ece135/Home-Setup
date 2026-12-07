@@ -11,6 +11,7 @@ import {
   Platform,
   Modal,
 } from "react-native";
+import { BASE_TEMPLATE } from "../data/baseTemplate";
 import DateTimePicker from "@react-native-community/datetimepicker";
 import { auth } from "../lib/firebase";
 import { saveHome } from "../lib/homes";
@@ -26,18 +27,22 @@ const HOME_TYPES: HomeType[] = ["studio", "apartment", "house"];
 const FURNISHINGS: Furnishing[] = ["unfurnished", "furnished"];
 const STYLES: StyleType[] = ["minimal", "cozy", "modern", "classic"];
 const LAYOUTS = ["1+1", "2+1", "3+1", "4+1"];
-const OWNED_OPTIONS = [
-  "bed",
-  "sofa",
-  "desk",
-  "wardrobe",
-  "fridge",
-  "washing machine",
-  "oven",
-  "TV",
-  "kitchenware",
-  "bedding",
-];  
+const OWNED_OPTIONS = Array.from(
+  new Map(
+    BASE_TEMPLATE.filter((item) => item.ownedKey).map((item) => [
+      item.ownedKey!,
+      {
+        key: item.ownedKey!,
+        label: item.name,
+        coveredByFurnished: item.coveredByFurnished ?? false,
+      },
+    ]),
+  ).values(),
+);
+
+const FURNISHED_OWNED_KEYS = OWNED_OPTIONS.filter(
+  (item) => item.coveredByFurnished,
+).map((item) => item.key);
 
 const HOME_TYPE_IMAGES: Record<HomeType, number> = {
   studio: require("../../assets/images/type-studio.jpg"),
@@ -68,8 +73,13 @@ function capitalize(text: string): string {
 }
 
 export default function HomeSetupScreen({ onSaved }: Props) {
+  const [manualOwnedItems, setManualOwnedItems] = useState<string[]>([]);
+  const [excludedFurnishedItems, setExcludedFurnishedItems] = useState<
+    string[]
+  >([]);
   const [type, setType] = useState<HomeType>("apartment");
   const [furnishing, setFurnishing] = useState<Furnishing>("unfurnished");
+
   const [peopleCount, setPeopleCount] = useState("1");
   const [budget, setBudget] = useState("");
   const [moveInDate, setMoveInDate] = useState("");
@@ -86,17 +96,55 @@ export default function HomeSetupScreen({ onSaved }: Props) {
   const [singleBeds, setSingleBeds] = useState(1);
   const [doubleBeds, setDoubleBeds] = useState(0);
   const [bedsTouched, setBedsTouched] = useState(false);
+  const selectedOwnedItems = [
+    ...new Set([
+      ...manualOwnedItems,
+      ...(furnishing === "furnished"
+        ? FURNISHED_OWNED_KEYS.filter(
+            (key) => !excludedFurnishedItems.includes(key),
+          )
+        : []),
+    ]),
+  ];
+
+  const handleFurnishingChange = (value: Furnishing) => {
+    setFurnishing(value);
+  };
+
+  const toggleOwned = (key: string) => {
+    const isSelected = selectedOwnedItems.includes(key);
+    const isFurnishedItem = FURNISHED_OWNED_KEYS.includes(key);
+
+    if (furnishing === "furnished" && isFurnishedItem) {
+      if (isSelected) {
+        setManualOwnedItems((prev) => prev.filter((item) => item !== key));
+
+        setExcludedFurnishedItems((prev) =>
+          prev.includes(key) ? prev : [...prev, key],
+        );
+      } else {
+        setExcludedFurnishedItems((prev) =>
+          prev.filter((item) => item !== key),
+        );
+
+        setManualOwnedItems((prev) =>
+          prev.includes(key) ? prev : [...prev, key],
+        );
+      }
+
+      return;
+    }
+
+    setManualOwnedItems((prev) =>
+      isSelected ? prev.filter((item) => item !== key) : [...prev, key],
+    );
+  };
 
   useEffect(() => {
     if (!bedsTouched) {
       setSingleBeds(Math.max(1, Number(peopleCount) || 1));
     }
   }, [peopleCount, bedsTouched]);
-  const toggleOwned = (item: string) => {
-    setOwnedItems((prev) =>
-      prev.includes(item) ? prev.filter((i) => i !== item) : [...prev, item],
-    );
-  };
 
   const handleSave = async () => {
     const peopleCountNumber = Number(peopleCount);
@@ -135,7 +183,7 @@ export default function HomeSetupScreen({ onSaved }: Props) {
         style,
         worksFromHome,
         hasPet,
-        ownedItems,
+        ownedItems: selectedOwnedItems,
         hasGarden,
         hasBalcony,
         singleBeds,
@@ -187,7 +235,7 @@ export default function HomeSetupScreen({ onSaved }: Props) {
               key={f}
               label={capitalize(f)}
               selected={furnishing === f}
-              onPress={() => setFurnishing(f)}
+              onPress={() => handleFurnishingChange(f)}
             />
           ))}
         </View>
@@ -241,7 +289,7 @@ export default function HomeSetupScreen({ onSaved }: Props) {
             <Text style={styles.counterButtonText}>+</Text>
           </TouchableOpacity>
         </View>
-                <Text style={[styles.fieldLabel, styles.fieldGap]}>Beds you need</Text>
+        <Text style={[styles.fieldLabel, styles.fieldGap]}>Beds you need</Text>
         <View style={styles.bedRow}>
           <Text style={styles.bedLabel}>Single beds</Text>
           <QuantityStepper
@@ -287,8 +335,8 @@ export default function HomeSetupScreen({ onSaved }: Props) {
           </Text>
         </TouchableOpacity>
 
-        {showPicker && (
-          Platform.OS === "ios" ? (
+        {showPicker &&
+          (Platform.OS === "ios" ? (
             <Modal transparent animationType="fade" visible={showPicker}>
               <TouchableOpacity
                 style={styles.modalBackdrop}
@@ -301,7 +349,9 @@ export default function HomeSetupScreen({ onSaved }: Props) {
                 >
                   <DateTimePicker
                     value={
-                      moveInDate ? new Date(`${moveInDate}T00:00:00`) : new Date()
+                      moveInDate
+                        ? new Date(`${moveInDate}T00:00:00`)
+                        : new Date()
                     }
                     mode="date"
                     display="inline"
@@ -330,8 +380,7 @@ export default function HomeSetupScreen({ onSaved }: Props) {
                 }
               }}
             />
-          )
-        )}
+          ))}
 
         {type !== "studio" && (
           <>
@@ -407,10 +456,10 @@ export default function HomeSetupScreen({ onSaved }: Props) {
         <View style={styles.row}>
           {OWNED_OPTIONS.map((item) => (
             <Chip
-              key={item}
-              label={item}
-              selected={ownedItems.includes(item)}
-              onPress={() => toggleOwned(item)}
+              key={item.key}
+              label={item.label}
+              selected={selectedOwnedItems.includes(item.key)}
+              onPress={() => toggleOwned(item.key)}
             />
           ))}
         </View>
@@ -582,7 +631,7 @@ const styles = StyleSheet.create({
     padding: spacing.xl,
   },
   modalContent: {
-    backgroundColor:colors.AliceBlue,
+    backgroundColor: colors.AliceBlue,
     borderRadius: radius.xl,
     padding: spacing.sm,
     width: "100%",

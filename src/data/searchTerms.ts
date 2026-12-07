@@ -15,13 +15,13 @@ export const SEARCH_TERMS: Record<string, string> = {
   "Microwave": "mikrodalga fırın",
   "Kettle": "su ısıtıcısı",
   "Dining table and chairs": "yemek masası",
-  "Folding table and chairs": "katlanabilir masa ve sandalye",
+  "Folding table and chairs": "katlanabilir masa",
 
 
   "TV unit": "TV ünitesi",
   "Coffee table": "sehpa",
   "Storage shelves": "raflı dolap",
-  "Television" : "televizyon",
+  "TV" : "televizyon",
 
 
   "Washing machine": "çamaşır makinesi",

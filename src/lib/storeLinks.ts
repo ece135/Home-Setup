@@ -126,6 +126,7 @@ const STORE_RULES: StoreRule[] = [
       "plant",
       "swing",
       "ladder",
+      "storage shelves"
 
     ],
     stores: [
@@ -189,7 +190,7 @@ const STORE_RULES: StoreRule[] = [
   },
   {
     keywords: [
-      "television",
+      "tv",
       "vacuum",
     ],
     stores: [
@@ -243,22 +244,27 @@ const STORE_RULES: StoreRule[] = [
   }
 ];
 
-export function storesFor(name: string, searchTerm = "", isAI = false): Store[] {
-  const lower = `${name} ${searchTerm}`.toLocaleLowerCase("tr-TR");
+function keywordMatches(text: string, keyword: string): boolean {
+  const escaped = keyword.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return new RegExp(`\\b${escaped}s?\\b`).test(text);
+}
 
-  const ids = [
-    ...new Set(
-      STORE_RULES
-        .filter((r) =>
-          r.keywords.some((k) =>
-            k === "iron"
-              ? /\biron\b/.test(lower)
-              : lower.includes(k)
-          )
-        )
-        .flatMap((r) => r.stores)
-    ),
-  ];
+export function storesFor(name: string, isAI: boolean = false): Store[] {
+  const lower = name.toLowerCase();
+
+  let bestRule: { keywords: string[]; stores: string[] } | null = null;
+  let bestLength = 0;
+
+  for (const rule of STORE_RULES) {
+    for (const keyword of rule.keywords) {
+      if (keyword.length > bestLength && keywordMatches(lower, keyword)) {
+        bestRule = rule;
+        bestLength = keyword.length;
+      }
+    }
+  }
+
+  const ids = bestRule ? bestRule.stores : [];
 
   const storeIds = ids.length
     ? ids
