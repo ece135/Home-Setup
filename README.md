@@ -20,3 +20,46 @@ Features
 *Accounts: email and password sign-in, password reset email, log out, and account deletion with all user data.
 
 *Security: Firestore rules are based on ownerId, so each user can only read and change their own data.
+
+## Getting Started
+
+### Prerequisites
+
+Make sure you have the following installed:
+
+- Node.js
+- npm
+- Git
+- Expo Go or an Android/iOS emulator
+
+### Installation
+
+1. Clone the repository:
+
+   ```bash
+   git clone https://github.com/ece135/Home-Setup.git
+   ```
+
+2. Navigate to the project directory:
+
+   ```bash
+   cd Home-Setup
+   ```
+
+3. Install dependencies:
+
+   ```bash
+   npm install
+   ```
+
+4. Start the Expo development server:
+
+   ```bash
+   npx expo start
+   ```
+
+5. Open the application using Expo Go or an emulator.
+
+## Backend Configuration
+
+HomeSetup uses a server-side API to handle AI-powered recommendations. The backend is deployed separately, and its environment variables and API credentials are kept private.
