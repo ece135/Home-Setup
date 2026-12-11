@@ -46,6 +46,7 @@ import TextField from "../components/TextField";
 import { colors, fontSize, radius, spacing } from "../theme";
 import QuantityStepper from "../components/QuantityStepper";
 import { SEARCH_TERMS } from "../data/searchTerms";
+import getDaysUntilMoveIn from "../lib/countDown";
 
 const GROUPS: { priority: 1 | 2 | 3 | 4; title: string }[] = [
   { priority: 1, title: "Essentials" },
@@ -415,6 +416,9 @@ export default function NeedsScreen({
   const progress = getProgress(needs);
   const unplanned = getUnplannedTotal(expenses);
   const deferredCount = needs.filter((n) => n.status === "deferred").length;
+  const remainingDays = home?.moveInDate
+    ? getDaysUntilMoveIn(home.moveInDate)
+    : null;
 
   return (
     <ScrollView
@@ -430,64 +434,78 @@ export default function NeedsScreen({
         <Text style={styles.backText}>← Back</Text>
       </TouchableOpacity>
 
-      <View style={styles.header}>
-        <View style={styles.headerBar} />
-        <Text style={styles.title}>Your setup plan</Text>
-      </View>
-
-      <View style={styles.summaryCard}>
-        <View style={styles.summaryRow}>
-          <View style={styles.summaryItem}>
-            <Text style={styles.summaryLabel}>Budget</Text>
-            <Text style={styles.summaryValue} numberOfLines={1}>
-              {money(home.budget)}
-            </Text>
-          </View>
-          <View style={styles.summaryItem}>
-            <Text style={styles.summaryLabel}>Planned</Text>
-            <Text style={styles.summaryValue} numberOfLines={1}>
-              {money(getPlannedTotal(needs))}
-            </Text>
-          </View>
-          <View style={styles.summaryItem}>
-            <Text style={styles.summaryLabel}>Spent</Text>
-            <Text style={styles.summaryValue} numberOfLines={1}>
-              {money(getSpentTotal(expenses))}
-            </Text>
-          </View>
-          <View style={styles.summaryItem}>
-            <Text style={styles.summaryLabel}>Remaining</Text>
-            <Text
-              style={[styles.summaryValue, remaining < 0 && styles.over]}
-              numberOfLines={1}
-            >
-              {money(remaining)}
-            </Text>
-          </View>
+      <View style={styles.headerRow}>
+        <View style={styles.header}>
+          <View style={styles.headerBar} />
+          <Text style={styles.title}>Your setup plan</Text>
         </View>
 
-        <TouchableOpacity
-          onPress={() => {
-            setNewBudget(String(home.budget));
-            setBudgetError("");
-            setEditingBudget((prev) => !prev);
-          }}
-        >
-          <Text style={styles.linkText}>
-            {editingBudget ? "Cancel" : "Edit budget"}
-          </Text>
-        </TouchableOpacity>
-
-        <View style={styles.progressWrap}>
-          <View style={styles.progressHeader}>
-            <Text style={styles.summaryLabel}>Setup progress</Text>
-            <Text style={styles.progressValue}>{progress}%</Text>
+        <View style={styles.countdownCard}>
+          <View style={styles.calendarHeader}>
+            <Text style={styles.calendarHeaderText}>MOVE-IN DAY</Text>
           </View>
-          <View style={styles.progressTrack}>
-            <View style={[styles.progressFill, { width: `${progress}%` }]} />
+
+          <View style={styles.calendarBody}>
+            <Text style={styles.countdownNumber}>{remainingDays}</Text>
+            <Text style={styles.countdownLabel}>DAYS LEFT</Text>
+            <Text style={styles.countdownDate}>{home.moveInDate}</Text>
           </View>
         </View>
       </View>
+  
+        <View style={styles.summaryCard}>
+          <View style={styles.summaryRow}>
+            <View style={styles.summaryItem}>
+              <Text style={styles.summaryLabel}>Budget</Text>
+              <Text style={styles.summaryValue} numberOfLines={1}>
+                {money(home.budget)}
+              </Text>
+            </View>
+            <View style={styles.summaryItem}>
+              <Text style={styles.summaryLabel}>Planned</Text>
+              <Text style={styles.summaryValue} numberOfLines={1}>
+                {money(getPlannedTotal(needs))}
+              </Text>
+            </View>
+            <View style={styles.summaryItem}>
+              <Text style={styles.summaryLabel}>Spent</Text>
+              <Text style={styles.summaryValue} numberOfLines={1}>
+                {money(getSpentTotal(expenses))}
+              </Text>
+            </View>
+            <View style={styles.summaryItem}>
+              <Text style={styles.summaryLabel}>Remaining</Text>
+              <Text
+                style={[styles.summaryValue, remaining < 0 && styles.over]}
+                numberOfLines={1}
+              >
+                {money(remaining)}
+              </Text>
+            </View>
+          </View>
+
+          <TouchableOpacity
+            onPress={() => {
+              setNewBudget(String(home.budget));
+              setBudgetError("");
+              setEditingBudget((prev) => !prev);
+            }}
+          >
+            <Text style={styles.linkText}>
+              {editingBudget ? "Cancel" : "Edit budget"}
+            </Text>
+          </TouchableOpacity>
+
+          <View style={styles.progressWrap}>
+            <View style={styles.progressHeader}>
+              <Text style={styles.summaryLabel}>Setup progress</Text>
+              <Text style={styles.progressValue}>{progress}%</Text>
+            </View>
+            <View style={styles.progressTrack}>
+              <View style={[styles.progressFill, { width: `${progress}%` }]} />
+            </View>
+          </View>
+        </View>
 
       {editingBudget ? (
         <Card style={styles.formCard}>
@@ -509,13 +527,11 @@ export default function NeedsScreen({
           />
         </Card>
       ) : null}
-
       {refitNote ? (
         <View style={styles.banner}>
           <Text style={styles.bannerText}>{refitNote}</Text>
         </View>
       ) : null}
-
       {deferredCount > 0 ? (
         <View style={styles.banner}>
           <Text style={styles.bannerText}>
@@ -524,7 +540,6 @@ export default function NeedsScreen({
           </Text>
         </View>
       ) : null}
-
       {remaining < 0 ? (
         <View style={[styles.banner, styles.bannerDanger]}>
           <Text style={styles.dangerText}>
@@ -532,7 +547,6 @@ export default function NeedsScreen({
           </Text>
         </View>
       ) : null}
-
       {unplanned > 0 ? (
         <View style={[styles.banner, styles.bannerWarning]}>
           <Text style={styles.warningText}>
@@ -540,9 +554,7 @@ export default function NeedsScreen({
           </Text>
         </View>
       ) : null}
-
       {error ? <Text style={styles.over}>{error}</Text> : null}
-
       {GROUPS.map((group) => {
         const items = needs.filter((n) => n.priority === group.priority);
         if (items.length === 0) return null;
@@ -727,7 +739,6 @@ export default function NeedsScreen({
           </View>
         );
       })}
-
       {showForm ? (
         <Card style={styles.formCard}>
           <Text style={styles.formTitle}>Add an item</Text>
@@ -784,12 +795,10 @@ export default function NeedsScreen({
           <Text style={styles.customOutlineBtnText}>+ Add an item</Text>
         </TouchableOpacity>
       )}
-
       <View style={styles.sectionHeader}>
         <View style={[styles.groupDot, { backgroundColor: colors.primary }]} />
         <Text style={styles.groupTitle}>Expenses</Text>
       </View>
-
       <Card style={styles.expenseCard}>
         {expenses.length === 0 ? (
           <Text style={styles.emptyText}>No expenses yet.</Text>
@@ -823,7 +832,6 @@ export default function NeedsScreen({
           ))
         )}
       </Card>
-
       {showExpenseForm ? (
         <Card style={styles.formCard}>
           <Text style={styles.formTitle}>Add an unplanned expense</Text>
@@ -865,7 +873,6 @@ export default function NeedsScreen({
           </Text>
         </TouchableOpacity>
       )}
-
       <TouchableOpacity
         onPress={() => setShowAccount(true)}
         style={styles.accountButton}
@@ -914,7 +921,10 @@ const styles = StyleSheet.create({
     fontSize: fontSize.md,
     fontWeight: "600",
   },
-  header: { marginBottom: spacing.lg },
+  header: {
+    alignItems: "flex-start",
+    marginBottom: 0,
+  },
   headerBar: {
     width: 48,
     height: 5,
@@ -922,16 +932,22 @@ const styles = StyleSheet.create({
     backgroundColor: colors.accent,
     marginBottom: spacing.md,
   },
+  headerRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "flex-start",
+  },
   title: {
     fontSize: fontSize.title,
     fontWeight: "700",
     color: "#1E2D27",
+    textAlign: "left",
   },
   summaryCard: {
-    backgroundColor: "#FAF8F3",
+    backgroundColor: "#e5e5a1",
     borderRadius: radius.xl,
     borderWidth: 1,
-    borderColor: "#D8E6DF",
+    borderColor: "#3aa16e",
     padding: spacing.lg,
     ...cardShadow,
   },
@@ -944,6 +960,54 @@ const styles = StyleSheet.create({
     color: "#1E2D27",
     marginTop: 2,
   },
+ countdownCard: {
+  width: 100,
+  backgroundColor: "#F3ECEB",
+  borderRadius: 12,
+  overflow: "hidden",
+  marginLeft: spacing.sm,
+  marginTop: -35,
+  marginBottom:10,
+  borderWidth: 1,
+  borderColor: "#E8DCC5",
+},
+
+calendarHeader: {
+  backgroundColor: "#264E3D",
+  paddingVertical: 7,
+  alignItems: "center",
+},
+
+calendarHeaderText: {
+  color: "#FAF8F3",
+  fontSize: 9,
+  fontWeight: "700",
+  letterSpacing: 1,
+},
+
+calendarBody: {
+  alignItems: "center",
+  paddingVertical: 8,
+},
+
+countdownNumber: {
+  fontSize: 36,
+  fontWeight: "bold",
+  color: "#263D35",
+},
+
+countdownLabel: {
+  fontSize: 10,
+  fontWeight: "700",
+  color: "#52645A",
+  letterSpacing: 1,
+},
+
+countdownDate: {
+  fontSize: 10,
+  color: "#77716A",
+  marginTop: 5,
+},
   linkText: {
     color: "#264E3D",
     fontSize: fontSize.sm,
